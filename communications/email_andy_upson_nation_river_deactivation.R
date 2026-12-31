@@ -3,7 +3,7 @@
 # Using gmailr to reply in-thread
 
 # Authenticate
-gmailr::gm_auth(email = "al@newgraphenvironment.com")
+mc::mc_auth()
 
 # Thread ID from existing conversation
 thread_id <- "199d09983e25ad2c"
