@@ -136,12 +136,12 @@ Initial outreach about Nation River trib deactivation and CHCO 11000 culvert:
 ### Authentication Setup
 1. OAuth credentials at: `/Users/airvine/Projects/repo/gmailr/quickstart/credentials.json`
 2. Environment variable in `~/.Renviron`: `GMAILR_OAUTH_CLIENT`
-3. Authenticate interactively in RStudio, token gets cached
-4. Command line can then use cached token
+3. Run `mc::mc_auth()` interactively in RStudio, token gets cached
+4. Command line can then use cached token, once `mc::mc_auth()` is called in that process
 
 ### Searching & Reading Emails
 ```r
-gmailr::gm_auth(email = 'al@newgraphenvironment.com')
+mc::mc_auth()
 
 # Search messages
 msgs <- gmailr::gm_messages(search = 'from:Andrew.Upson@gov.bc.ca subject:Kennedy Siding')
@@ -160,6 +160,8 @@ gmailr::gm_body(msg, type = 'text/plain')
 
 ### Sending Emails (gmailr - supports threading)
 ```r
+mc::mc_auth()
+
 msg <- gmailr::gm_mime() |>
   gmailr::gm_to(to_addr) |>
   gmailr::gm_from("al@newgraphenvironment.com") |>
@@ -176,6 +178,7 @@ gmailr::gm_send_message(msg, thread_id = "thread_id_here")
 
 ### Test Mode Pattern
 ```r
+mc::mc_auth()
 test_mode <- TRUE
 
 if (test_mode) {
