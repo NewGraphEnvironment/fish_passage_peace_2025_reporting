@@ -16,6 +16,30 @@ The report title page renders the version live from `DESCRIPTION` — `index.Rmd
 3. Build: `source('scripts/run_gitbook.R')` (web) and `scripts/run_pagedown.R` (print PDF); `scripts/run_pagedown_app1.R` regenerates the Appendix 1 attachment
 4. Commit the sources **and** all regenerated outputs together — `docs/`, the top-level `fig/` figures, and `session_info.csv` — matching the repo's "Rebuild docs + PDFs" commit pattern
 
+### Never interrupt `scripts/run_pagedown.R`
+
+The PDF build flips `gitbook_on` to `FALSE` in `index.Rmd` (line ~92) and restores `TRUE` via `on.exit` (`run_pagedown.R:21,30`). A killed process skips the restore and leaves the repo in PDF mode.
+
+**Why:** every subsequent `run_gitbook.R` then silently renders PDF-mode content — the `eval=identical(gitbook_on, FALSE)` side-by-side photo chunks leak into the web version and the `eval=gitbook_on` per-photo chunks are skipped. There is no error; the build looks fine and ships wrong. This happened during the v0.14.0 work and nearly shipped.
+
+**How to apply:** let the PDF build finish. If a gitbook build ever looks wrong, check `grep -n '^gitbook_on <-' index.Rmd` first — it must be `TRUE` at rest.
+
+### `crossing_all.JPG` is a filename contract, not just a photo
+
+`scripts/02_reporting/0130-tables.R` hardcodes the bare filename `crossing_all.JPG` at three call sites: line 539 builds the Phase 1 appendix photo column, and lines 913 and 958 build `raw.githubusercontent` links for the site tables.
+
+**Why:** renaming or removing that file for a site those tables cover produces a broken image or a 404 link **with no build error**. Verified live: `data/photos/125231/crossing_all.JPG` was renamed to `crossing_all_2019.JPG` in v0.14.0, and its raw URL now returns 404 — harmless only because 125231 is not currently rendered in those tables.
+
+**How to apply:** to add a dated series, *add* `crossing_all_<year>.JPG` files and **leave the bare `crossing_all.JPG` in place**. Before renaming one, check the site against the Phase 1 set and the amalgamated tables.
+
+### Site photos are committed on purpose — do not "clean up" `data/photos/`
+
+354 photos (~90 MB) are tracked. `photo_metadata$url` serves them from GitHub raw on `main` (`.../raw/main/data/photos/<site>/<file>.JPG`), so the interactive map popups resolve against the repo itself.
+
+**Why:** deleting them, moving them to external storage, or rewriting history to shrink the repo breaks every photo popup in the published report. They are binary blobs that never change, so git stores each once with no delta churn — the size is stable, not growing.
+
+**How to apply:** treat photo filenames as immutable once pushed. Re-processing (resize, re-orient, EXIF strip) creates new blobs in both `data/photos/` and the `docs/` build output while the originals stay in history — do that work *before* the first commit, never after.
+
 <!-- BEGIN SOUL CONVENTIONS — DO NOT EDIT BELOW THIS LINE -->
 
 
